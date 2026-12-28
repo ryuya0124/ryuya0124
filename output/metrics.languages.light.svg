@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="310" viewBox="0 0 460 310" role="img" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Repositories &amp; Languages</title>
+<rect x="0.5" y="0.5" width="459" height="309" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="30" text-anchor="start" font-size="16" font-weight="600" fill="#0969da">Repositories &amp; Languages</text>
+<text x="440" y="30" text-anchor="end" font-size="11.5" font-weight="400" fill="#656d76">152 Repos · 4 Orgs</text>
+<rect x="20" y="46" width="99" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="30" y="65" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Stars</text>
+<text x="30" y="89" text-anchor="start" font-size="18" font-weight="600" fill="#1f2328">196</text>
+<rect x="127" y="46" width="99" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="137" y="65" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Releases</text>
+<text x="137" y="89" text-anchor="start" font-size="18" font-weight="600" fill="#1f2328">1,719</text>
+<rect x="234" y="46" width="99" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="244" y="65" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Forks</text>
+<text x="244" y="89" text-anchor="start" font-size="18" font-weight="600" fill="#1f2328">15</text>
+<rect x="341" y="46" width="99" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="351" y="65" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Storage</text>
+<text x="351" y="89" text-anchor="start" font-size="18" font-weight="600" fill="#1f2328">4.5 GB</text>
+<text x="20" y="126" text-anchor="start" font-size="12" font-weight="400" fill="#1f2328">Public 97 · Private 55 (Non-fork) · 34 Languages</text>
+<defs><clipPath id="bar"><rect x="20" y="138" width="420" height="10" rx="5"/></clipPath></defs>
+<rect x="20" y="138" width="420" height="10" rx="5" fill="#eaeef2"/>
+<g clip-path="url(#bar)">
+<rect x="20.0000" y="138" width="161.1638" height="10" fill="#A97BFF"/>
+<rect x="181.1638" y="138" width="41.1718" height="10" fill="#f1e05a"/>
+<rect x="222.3355" y="138" width="33.4779" height="10" fill="#3572A5"/>
+<rect x="255.8134" y="138" width="33.3404" height="10" fill="#F05138"/>
+<rect x="289.1539" y="138" width="23.4686" height="10" fill="#f34b7d"/>
+<rect x="312.6224" y="138" width="21.0986" height="10" fill="#3178c6"/>
+<rect x="333.7210" y="138" width="20.6786" height="10" fill="#7355dd"/>
+<rect x="354.3996" y="138" width="85.6004" height="10" fill="#8b949e"/>
+</g>
+<circle cx="24" cy="170" r="4" fill="#A97BFF"/>
+<text x="34" y="174" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">Kotlin</text>
+<text x="224" y="174" text-anchor="end" font-size="11" font-weight="400" fill="#656d76" transform="translate(224 0) scale(0.9650 1) translate(-224 0)">38.4% · 17.5 MB</text>
+<circle cx="240" cy="170" r="4" fill="#f1e05a"/>
+<text x="250" y="174" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">JavaScript</text>
+<text x="440" y="174" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">9.8% · 4.5 MB</text>
+<circle cx="24" cy="194" r="4" fill="#3572A5"/>
+<text x="34" y="198" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">Python</text>
+<text x="224" y="198" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">8.0% · 3.6 MB</text>
+<circle cx="240" cy="194" r="4" fill="#F05138"/>
+<text x="250" y="198" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">Swift</text>
+<text x="440" y="198" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">7.9% · 3.6 MB</text>
+<circle cx="24" cy="218" r="4" fill="#f34b7d"/>
+<text x="34" y="222" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">C++</text>
+<text x="224" y="222" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">5.6% · 2.6 MB</text>
+<circle cx="240" cy="218" r="4" fill="#3178c6"/>
+<text x="250" y="222" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">TypeScript</text>
+<text x="440" y="222" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">5.0% · 2.3 MB</text>
+<circle cx="24" cy="242" r="4" fill="#7355dd"/>
+<text x="34" y="246" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">C#</text>
+<text x="224" y="246" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">4.9% · 2.3 MB</text>
+<circle cx="240" cy="242" r="4" fill="#8b949e"/>
+<text x="250" y="246" text-anchor="start" font-size="11.5" font-weight="500" fill="#1f2328">Other</text>
+<text x="440" y="246" text-anchor="end" font-size="11" font-weight="400" fill="#656d76">20.4% · 9.3 MB</text>
+<path d="M20 264H440" stroke="#d0d7de"/>
+<text x="20" y="289" text-anchor="start" font-size="11.5" font-weight="400" fill="#656d76">All non-fork repos included</text>
+<text x="440" y="289" text-anchor="end" font-size="11.5" font-weight="400" fill="#656d76">Updated 2026-12-28 UTC</text>
+</svg>

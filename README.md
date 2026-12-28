@@ -39,8 +39,16 @@ Android（Galaxy / One UI・Vector / KernelSU）や iOS / macOS / Windows 向け
 ## GitHub Activity
 
 <p align="left">
-  <img src="output/metrics.base.svg" alt="GitHub Metrics Overview" width="420" />
-  <img src="output/details.svg" alt="Repositories and Most Used Languages" width="420" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="output/metrics.overview.dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="output/metrics.overview.light.svg" />
+    <img src="output/metrics.overview.light.svg" alt="GitHub Metrics Overview" width="420" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="output/metrics.languages.dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="output/metrics.languages.light.svg" />
+    <img src="output/metrics.languages.light.svg" alt="Repositories and Most Used Languages" width="420" />
+  </picture>
 </p>
 
 <p align="left">

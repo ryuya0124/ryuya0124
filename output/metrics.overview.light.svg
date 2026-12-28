@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="310" viewBox="0 0 460 310" role="img" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title>@ryuya0124 · GitHub Overview</title>
+<rect x="0.5" y="0.5" width="459" height="309" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="30" text-anchor="start" font-size="16" font-weight="600" fill="#0969da">@ryuya0124 · GitHub Overview</text>
+<text x="440" y="30" text-anchor="end" font-size="11.5" font-weight="400" fill="#656d76">All Repos &amp; Orgs</text>
+<rect x="20" y="46" width="205" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="33" y="65" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Total Contributions</text>
+<text x="33" y="89" text-anchor="start" font-size="21" font-weight="600" fill="#1f2328">5,677</text>
+<rect x="235" y="46" width="205" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="248" y="65" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Total Commits</text>
+<text x="248" y="89" text-anchor="start" font-size="21" font-weight="600" fill="#1f2328">5,498</text>
+<rect x="20" y="109" width="205" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="33" y="128" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Last 12 Months</text>
+<text x="33" y="152" text-anchor="start" font-size="21" font-weight="600" fill="#1f2328">4,877</text>
+<rect x="235" y="109" width="205" height="55" rx="8" fill="#f6f8fa" stroke="#d8dee4"/>
+<text x="248" y="128" text-anchor="start" font-size="12" font-weight="500" fill="#656d76">Organizations</text>
+<text x="248" y="152" text-anchor="start" font-size="21" font-weight="600" fill="#1f2328">4</text>
+<path d="M230 180V250" stroke="#d8dee4"/>
+<text x="22" y="192" text-anchor="start" font-size="12.5" font-weight="400" fill="#656d76">Pull Requests</text>
+<text x="217" y="192" text-anchor="end" font-size="13" font-weight="600" fill="#1f2328">72</text>
+<text x="243" y="192" text-anchor="start" font-size="12.5" font-weight="400" fill="#656d76">Issues</text>
+<text x="438" y="192" text-anchor="end" font-size="13" font-weight="600" fill="#1f2328">33</text>
+<text x="22" y="218" text-anchor="start" font-size="12.5" font-weight="400" fill="#656d76">Followers</text>
+<text x="217" y="218" text-anchor="end" font-size="13" font-weight="600" fill="#1f2328">30</text>
+<text x="243" y="218" text-anchor="start" font-size="12.5" font-weight="400" fill="#656d76">Starred Repos</text>
+<text x="438" y="218" text-anchor="end" font-size="13" font-weight="600" fill="#1f2328">439</text>
+<text x="22" y="244" text-anchor="start" font-size="12.5" font-weight="400" fill="#656d76">Contributed Repos</text>
+<text x="217" y="244" text-anchor="end" font-size="13" font-weight="600" fill="#1f2328">149</text>
+<text x="243" y="244" text-anchor="start" font-size="12.5" font-weight="400" fill="#656d76">Joined</text>
+<text x="438" y="244" text-anchor="end" font-size="13" font-weight="600" fill="#1f2328">2021</text>
+<path d="M20 264H440" stroke="#d0d7de"/>
+<text x="20" y="289" text-anchor="start" font-size="11.5" font-weight="400" fill="#656d76">Full personal &amp; org activity</text>
+<text x="440" y="289" text-anchor="end" font-size="11.5" font-weight="400" fill="#656d76">Updated 2026-12-28 UTC</text>
+</svg>

@@ -12,6 +12,9 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'profile-3d-contrib/**'
+      - 'output/**'
 
 permissions:
   contents: write

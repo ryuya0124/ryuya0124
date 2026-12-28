@@ -1,16 +1,14 @@
 name: Main
+
 on:
-  # 24時間ごとに自動更新
   schedule:
     - cron: "0 0 * * *"
-
-  # 手動実行用
   workflow_dispatch:
-
-  # main ブランチへの push 時に実行
   push:
-    branches:
-      - main
+    branches: [main]
+    paths-ignore:
+      - 'output/**'
+      - 'profile-3d-contrib/**'
 
 permissions:
   contents: write
@@ -19,28 +17,22 @@ jobs:
   github-metrics:
     runs-on: ubuntu-latest
     steps:
-      - name: Overview metrics
-        uses: lowlighter/metrics@latest
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          filename: output/metrics.base.svg
-          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
-          base: header, activity, community, metadata
-
-      - name: Repositories & Languages
-        uses: lowlighter/metrics@latest
-        with:
-          filename: output/details.svg
-          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
-          base: repositories
-          repositories: 150
-          repositories_batch: 50
-          repositories_affiliations: owner, organization_member
-          repositories_skipped: >-
-            chatbot-ui, gitHub-readme-stats-clone, PL0-compiler,
-            Rytmica, Rytmica-Web, galaxy-rhythm-report,
-            TtT_ScoreInput, dsc-TIMEdelete
-          plugin_languages: yes
-          plugin_languages_ignored: >-
-            tex, less, qmake, lex, gnuplot, html, css, shell, batchfile, powershell, makefile, cmake, inno setup
-          plugin_languages_details: bytes-size, percentage
-          plugin_languages_limit: 8
+          python-version: '3.12'
+      - name: プロフィールカードを生成
+        run: python3 .github/scripts/generate_metrics.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+      - name: 変更がある場合のみカードを更新
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/metrics.{overview,languages}.{light,dark}.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Update profile metrics [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
