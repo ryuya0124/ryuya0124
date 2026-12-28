@@ -33,7 +33,7 @@ jobs:
           token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           base: repositories
           repositories: 150
-          repositories_batch: 20
+          repositories_batch: 50
           repositories_affiliations: owner, organization_member
           repositories_skipped: >-
             chatbot-ui, gitHub-readme-stats-clone, PL0-compiler,
@@ -44,4 +44,3 @@ jobs:
             tex, less, qmake, lex, gnuplot, html, css, shell, batchfile, powershell, makefile, cmake, inno setup
           plugin_languages_details: bytes-size, percentage
           plugin_languages_limit: 8
-          debug: yes
