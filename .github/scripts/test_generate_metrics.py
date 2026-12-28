@@ -39,15 +39,17 @@ class RepositoryTests(unittest.TestCase):
     def test_deduplication_and_totals(self):
         first = repository("User/App", edges=[edge("Python", 40, "#3572a5"), edge("CSS", 10)])
         private = repository("Team/Private", True, 1024, [edge("Python", 20), edge("HTML", 0)])
+        private["owner"] = {"__typename": "Organization", "login": "TEAM"}
         extra = repository("Team/Extra", disk=None, edges=[edge("Shell", 5), edge("C", -2)])
         client = Mock()
         client.query.side_effect = [
             {"viewer": {"repositories": connection([first, private])}},
             {"organization": {"repositories": connection([repository("TEAM/private"), extra])}},
         ]
-        repos = metrics.fetch_repositories(client, ["Team"])
+        repos, orgs = metrics.fetch_repositories(client, ["Team"])
+        self.assertEqual(orgs, ["Team"])
         self.assertEqual(set(repos), {"user/app", "team/private", "team/extra"})
-        stats = metrics.aggregate_repositories(repos, org_count=1)
+        stats = metrics.aggregate_repositories(repos, len(orgs))
         self.assertEqual((stats.repo_count, stats.public_repo_count, stats.private_repo_count), (3, 2, 1))
         self.assertEqual(stats.org_count, 1)
         self.assertEqual((stats.total_stars, stats.total_releases, stats.total_forks), (15, 6, 9))
@@ -60,6 +62,7 @@ class RepositoryTests(unittest.TestCase):
         teams = {"a": 52, "b": 8, "c": 5, "d": 2}
         org_repos = {org: [repository(f"{org}/repo{i}") for i in range(count)]
                      for org, count in teams.items()}
+        org_repos["a"][0]["owner"] = {"__typename": "Organization", "login": "a"}
 
         def query(document, cursor, org=None):
             self.assertIn("first: 50", document)
@@ -67,6 +70,7 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn("after: $cursor", document)
             if org is None:
                 self.assertIn("affiliations: [OWNER, ORGANIZATION_MEMBER]", document)
+                self.assertIn("owner { __typename login }", document)
                 repos = personal + org_repos["a"]
                 source = "viewer"
             else:
@@ -79,7 +83,8 @@ class RepositoryTests(unittest.TestCase):
 
         client = Mock()
         client.query.side_effect = query
-        repos = metrics.fetch_repositories(client, list(teams))
+        repos, orgs = metrics.fetch_repositories(client, ["b", "c", "d"])
+        self.assertCountEqual(orgs, teams)
         self.assertEqual(len(repos), 152)
         self.assertEqual(client.query.call_count, 8)
         self.assertIn("user/repo84", repos)
@@ -98,10 +103,18 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(orgs, ["hidden", "visible"])
         self.assertEqual(client.query.call_args.kwargs["cursor"], "next")
         with redirect_stderr(io.StringIO()) as errors:
-            repos = metrics.fetch_repositories(client, orgs)
+            repos, all_orgs = metrics.fetch_repositories(client, orgs)
         self.assertIn("hidden", errors.getvalue())
         self.assertEqual(list(repos), ["visible/app"])
-        self.assertEqual(metrics.aggregate_repositories(repos, len(orgs)).org_count, 2)
+        self.assertEqual(metrics.aggregate_repositories(repos, len(all_orgs)).org_count, 2)
+
+    def test_organization_list_failures_propagate(self):
+        client = Mock()
+        for error in (metrics.TemporaryError("一時障害"), RuntimeError("通信失敗"), URLError("接続失敗")):
+            with self.subTest(error=error):
+                client.query.side_effect = error
+                with self.assertRaises(type(error)):
+                    metrics.fetch_organizations(client)
 
     def test_org_network_failure_is_not_skipped(self):
         client = Mock()
@@ -120,8 +133,8 @@ class RepositoryTests(unittest.TestCase):
             {"repository": {"languages": languages([edge("Shell", 5)])}},
             {"organization": {"repositories": connection([repo])}},
         ]
-        repos = metrics.fetch_repositories(client, ["Team"])
-        stats = metrics.aggregate_repositories(repos, 1)
+        repos, orgs = metrics.fetch_repositories(client, ["Team"])
+        stats = metrics.aggregate_repositories(repos, len(orgs))
         self.assertEqual(len(stats.language_bytes), 11)
         self.assertEqual(stats.language_bytes["Shell"], 5)
         self.assertEqual(client.query.call_args_list[1].kwargs,
@@ -268,7 +281,7 @@ def response(**payload):
 class ClientTests(unittest.TestCase):
     @patch("generate_metrics.datetime", wraps=datetime)
     @patch("generate_metrics.urlopen")
-    def test_complete_run(self, urlopen, clock):
+    def test_complete_run_without_read_org(self, urlopen, clock):
         clock.now.return_value = datetime(2026, 6, 8, tzinfo=timezone.utc)
         viewer = {
             "login": "user", "name": None, "createdAt": "2026-03-15T00:00:00Z",
@@ -281,25 +294,40 @@ class ClientTests(unittest.TestCase):
             "totalPullRequestContributions": 10, "totalIssueContributions": 4,
             "totalPullRequestReviewContributions": 1,
         }
+        personal = repository("user/app")
+        personal["owner"] = {"__typename": "User", "login": "user"}
         repo = repository("team/secret", private=True, edges=[edge("Swift", 4096)])
+        repo["owner"] = {"__typename": "Organization", "login": "team"}
         urlopen.side_effect = [
             response(data={"viewer": viewer}),
-            response(data={"viewer": {"organizations": connection([{"login": "team"}])}}),
+            response(errors=[{"message": (
+                "Your token has not been granted the required scopes to execute this query. "
+                "The 'login' field requires one of the following scopes: ['read:org']"
+            )}]),
             response(data={"viewer": {"contributionsCollection": activity}}),
             response(data={"viewer": {"contributionsCollection": activity}}),
-            response(data={"viewer": {"repositories": connection([repo])}}),
-            response(data={"organization": {"repositories": connection([repo])}}),
+            response(data={"viewer": {"repositories": connection([personal, repo])}}),
+            response(data={"organization": {"repositories": connection([repo, repository("team/extra")])}}),
         ]
         with TemporaryDirectory() as directory, patch.dict(os.environ, GITHUB_TOKEN="test"):
             output = Path(directory) / "output"
-            with patch.object(metrics, "OUTPUT_DIR", output), redirect_stdout(io.StringIO()):
+            with (
+                patch.object(metrics, "OUTPUT_DIR", output),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(io.StringIO()) as errors,
+            ):
                 self.assertEqual(metrics.main(), 0)
+            self.assertIn("警告", errors.getvalue())
+            request = json.loads(urlopen.call_args.args[0].data)
+            self.assertEqual(request["query"], metrics.ORG_REPOSITORIES_QUERY)
+            self.assertEqual(request["variables"], {"org": "team", "cursor": None})
             self.assertEqual(len(list(output.glob("*.svg"))), 4)
             overview = (output / "metrics.overview.light.svg").read_text(encoding="utf-8")
             self.assertIn("@user · GitHub Overview", overview)
             self.assertIn(">85</text>", overview)
             card = (output / "metrics.languages.dark.svg").read_text(encoding="utf-8")
-            self.assertIn("Public 0 · Private 1", card)
+            self.assertIn("3 Repos · 1 Orgs", card)
+            self.assertIn("Public 2 · Private 1", card)
             self.assertIn("100.0% · 4 KB", card)
             self.assertNotIn("team/secret", card)
 

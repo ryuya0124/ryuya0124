@@ -81,6 +81,7 @@ REPOSITORY_FRAGMENT = """
 fragment RepositoryPage on RepositoryConnection {
   nodes {
     nameWithOwner isPrivate diskUsage stargazerCount forkCount
+    owner { __typename login }
     releases { totalCount }
     languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { ...LanguagePage }
   }
@@ -142,7 +143,7 @@ def check_graphql_errors(errors: list[JsonObject]) -> None:
             retry = True
         elif not any(term in reason for term in (
             "forbidden", "not found", "insufficient scopes", "not accessible",
-            "permission", "saml",
+            "not been granted the required scopes", "permission", "saml",
         )):
             raise RuntimeError(message)
         messages.append(message)
@@ -249,7 +250,12 @@ def fetch_organizations(client: GitHubClient) -> list[str]:
     def fetch(cursor):
         return client.query(ORGANIZATIONS_QUERY, cursor=cursor)["viewer"]["organizations"]
 
-    return [node["login"] for page in pages(fetch) for node in page["nodes"]]
+    try:
+        return [node["login"] for page in pages(fetch) for node in page["nodes"]]
+    except AccessDenied:
+        print("警告: 権限不足で所属組織の一覧を取得できないため、リポジトリの所有者から組織を検出します。",
+              file=sys.stderr)
+        return []
 
 
 @dataclass
@@ -305,8 +311,11 @@ def fetch_language_edges(client: GitHubClient, repo: JsonObject) -> list[JsonObj
     return [edge for page in pages(fetch, repo["languages"]) for edge in page["edges"]]
 
 
-def fetch_repositories(client: GitHubClient, organizations: list[str]) -> dict[str, JsonObject]:
+def fetch_repositories(client: GitHubClient,
+                       organizations: list[str]) -> tuple[dict[str, JsonObject], list[str]]:
+    """リポジトリと、所有者情報で補った所属組織の一覧を返す。"""
     repositories = {}
+    orgs_by_login = {org.lower(): org for org in organizations}
 
     def collect(org: str | None):
         def fetch(cursor):
@@ -319,17 +328,23 @@ def fetch_repositories(client: GitHubClient, organizations: list[str]) -> dict[s
 
         for page in pages(fetch):
             for repo in page["nodes"]:
+                if org is None:
+                    owner = repo.get("owner") or {}
+                    login = owner.get("login")
+                    if owner.get("__typename") == "Organization" and login:
+                        orgs_by_login.setdefault(login.lower(), login)
                 key = repo["nameWithOwner"].lower()
                 if key not in repositories:
                     repositories[key] = {**repo, "languages": fetch_language_edges(client, repo)}
 
     collect(None)
-    for org in organizations:
+    all_organizations = list(orgs_by_login.values())
+    for org in all_organizations:
         try:
             collect(org)
         except AccessDenied:
             print(f"警告: 権限不足のため組織 {org} の残りの取得をスキップします", file=sys.stderr)
-    return repositories
+    return repositories, all_organizations
 
 
 @dataclass
@@ -578,8 +593,8 @@ def main() -> int:
         profile = fetch_profile(client)
         organizations = fetch_organizations(client)
         activity = fetch_contributions(client, profile.created_at, now)
-        repositories = fetch_repositories(client, organizations)
-        stats = aggregate_repositories(repositories, len(organizations))
+        repositories, all_organizations = fetch_repositories(client, organizations)
+        stats = aggregate_repositories(repositories, len(all_organizations))
         write_cards(OUTPUT_DIR, profile, activity, stats, now)
     except (RuntimeError, OSError, KeyError, TypeError, ValueError) as error:
         print(f"エラー: カードを生成できませんでした ({error})", file=sys.stderr)
